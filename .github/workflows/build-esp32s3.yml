@@ -1,0 +1,50 @@
+name: Build ESP32-S3 Firmware & Run DSP Tests
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    name: Native DSP & UI Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run C DSP/UI tests
+        run: |
+          gcc -Wall -Wextra -Werror -O2 \
+            -Icomponents/dsp_engine/include \
+            -Icomponents/ui_gfx/include \
+            components/dsp_engine/src/dsp_engine.c \
+            components/ui_gfx/src/ui_gfx.c \
+            tests/test_dsp_and_ui.c -lm -o test_dsp_and_ui
+          ./test_dsp_and_ui
+      - name: Verify PC Python Sync Client
+        run: |
+          python3 -m py_compile pc_client/dsp_sync_studio.py
+          python3 -c "import sys; sys.path.insert(0,'pc_client'); import dsp_sync_studio as m; assert m.HDR_SIZE == 72"
+
+  build-esp32s3:
+    name: Build ESP-IDF v5.3 Firmware (ATK-DNESP32S3)
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v5.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ESP32-S3 Firmware & Merged Flash Binary
+        run: |
+          idf.py set-target esp32s3
+          idf.py build
+          mkdir -p dist
+          cp build/bootloader/bootloader.bin dist/
+          cp build/partition_table/partition-table.bin dist/
+          cp build/atk_dsp_studio.bin dist/
+          (cd build && esptool.py --chip esp32s3 merge_bin -o ../dist/atk_dsp_studio_merged_0x0.bin @flash_args)
+          ls -lh dist/
+      - name: Upload Ready-to-Flash ESP32-S3 Firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: atk-dnesp32s3-firmware
+          path: dist/
