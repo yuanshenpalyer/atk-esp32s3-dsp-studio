@@ -225,8 +225,8 @@ size_t wav_storage_list_json(char *buf, size_t buf_size)
             if (strstr(ent->d_name, ".wav") == NULL && strstr(ent->d_name, ".WAV") == NULL) {
                 continue;
             }
-            char fpath[160];
-            snprintf(fpath, sizeof(fpath), "%s/%s", REC_DIR_PATH, ent->d_name);
+            char fpath[300];
+            snprintf(fpath, sizeof(fpath), "%s/%.127s", REC_DIR_PATH, ent->d_name);
             struct stat st;
             uint32_t sz = (stat(fpath, &st) == 0) ? (uint32_t)st.st_size : 0;
 
