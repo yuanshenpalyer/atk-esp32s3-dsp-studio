@@ -1,0 +1,12 @@
+# ESP-IDF build outputs
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+
+# Python / OS / IDE
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+*.swp

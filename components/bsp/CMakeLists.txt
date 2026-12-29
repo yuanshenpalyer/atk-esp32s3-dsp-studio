@@ -1,0 +1,16 @@
+idf_component_register(
+    SRCS
+        "src/bsp_i2c.c"
+        "src/bsp_xl9555.c"
+        "src/bsp_es8388.c"
+        "src/bsp_lcd.c"
+        "src/bsp_sensors.c"
+        "src/bsp_sdcard.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        driver
+        esp_adc
+        fatfs
+        sdmmc
+)
