@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   unit-tests:
     name: Native DSP & UI Unit Tests
@@ -34,7 +37,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build ESP32-S3 Firmware & Merged Flash Binary
+        shell: bash
         run: |
+          source /opt/esp/idf/export.sh
           idf.py set-target esp32s3
           idf.py build
           mkdir -p dist
@@ -48,3 +53,21 @@ jobs:
         with:
           name: atk-dnesp32s3-firmware
           path: dist/
+
+  publish-release:
+    name: Publish Firmware Binary Release
+    needs: build-esp32s3
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: atk-dnesp32s3-firmware
+          path: dist
+      - name: Publish latest firmware to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes 2>/dev/null || true
+          gh release create latest dist/atk_dsp_studio_merged_0x0.bin dist/atk_dsp_studio.bin \
+            --title "ATK-DNESP32S3 Audio DSP Studio Firmware (Latest)" \
+            --notes "Flash atk_dsp_studio_merged_0x0.bin to address 0x0 using https://espressif.github.io/esptool-js/ or esptool.py."
