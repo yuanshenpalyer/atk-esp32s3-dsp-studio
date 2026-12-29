@@ -67,7 +67,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete latest --yes 2>/dev/null || true
-          gh release create latest dist/atk_dsp_studio_merged_0x0.bin dist/atk_dsp_studio.bin \
+          gh release delete latest -R "${{ github.repository }}" --yes 2>/dev/null || true
+          gh release create latest -R "${{ github.repository }}" dist/atk_dsp_studio_merged_0x0.bin dist/atk_dsp_studio.bin \
             --title "ATK-DNESP32S3 Audio DSP Studio Firmware (Latest)" \
             --notes "Flash atk_dsp_studio_merged_0x0.bin to address 0x0 using https://espressif.github.io/esptool-js/ or esptool.py."
